@@ -143,19 +143,19 @@ def get_moisture_code_starting_values(config, dataset_object, year):
     startup_data = dataset_object.startup_data[dataset_object.startup_data['year'] == year]
 
     # check if ffmc_startup column exists in the startup data
-    if 'ffmc_startup' in startup_data.columns:
+    if 'ffmc_startup' in startup_data.columns and not pd.isna(startup_data['ffmc_startup'].values[0]):
         ffmc_startup = startup_data['ffmc_startup'].values[0]
     else:
         logging.info(f"No startup values provided for FFMC for year {year}; using default.")
         ffmc_startup = config.FFMC_default
 
-    if 'dmc_startup' in startup_data.columns:
+    if 'dmc_startup' in startup_data.columns and not pd.isna(startup_data['dmc_startup'].values[0]):
         dmc_startup = startup_data['dmc_startup'].values[0]
     else:
         logging.info(f"No startup values provided for DMC for year {year}; using default.")
         dmc_startup = config.DMC_default
 
-    if 'dc_startup' in startup_data.columns:
+    if 'dc_startup' in startup_data.columns and not pd.isna(startup_data['dc_startup'].values[0]):
         dc_startup = startup_data['dc_startup'].values[0]
     else:
         logging.info(f"No startup values provided for DC for year {year}; using default.")
