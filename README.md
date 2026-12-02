@@ -11,8 +11,11 @@ FireWX calculates daily fire weather indices from gridded weather data in NetCDF
 For each location (and each year listed for that location), FireWX:
 
 1. **Extracts the weather.** Reads hourly 10 m wind speed, 2 m air temperature, 2 m relative humidity and precipitation from NetCDF files, and selects the grid cell nearest to the location. Longitude conventions, units and time zones are standardized, so datasets with different formats can be handled by writing a dataset config file.
+
 2. **Determines the fire season.** The season starts after the daily maximum temperature has exceeded a start threshold for a set number of consecutive days, and ends after it has stayed below a stop threshold for the same number of days. If more than one season is found in a year, only the longest is kept (McElhinny et al., 2020). Start and/or end dates can also be set manually per location and year.
+
 3. **Calculates the FWI System indices.** On each active day, uses local noon temperature, relative humidity and wind speed, plus the 24-hour noon-to-noon precipitation total, to update the Fine Fuel Moisture Code (FFMC), Duff Moisture Code (DMC) and Drought Code (DC), and then derives the Initial Spread Index (ISI), Buildup Index (BUI) and Fire Weather Index (FWI). Additional indices are available when using the `FWI2025` system. The moisture codes are initialized on the first active day from user-supplied startup values, or from defaults specified in the config.
+
 4. **Writes the output.** Results for all locations and years are combined and saved to `fwi_data.csv`, with the weather inputs, the fire season mask and the indices for each day.
 
 ## Calculation of Fire Weather Indices
