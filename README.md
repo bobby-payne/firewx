@@ -15,6 +15,10 @@ For each location (and each year listed for that location), FireWX:
 3. **Calculates the FWI System indices.** On each active day, uses local noon temperature, relative humidity and wind speed, plus the 24-hour noon-to-noon precipitation total, to update the Fine Fuel Moisture Code (FFMC), Duff Moisture Code (DMC) and Drought Code (DC), and then derives the Initial Spread Index (ISI), Buildup Index (BUI) and Fire Weather Index (FWI). Additional indices are available when using the `FWI2025` system. The moisture codes are initialized on the first active day from user-supplied startup values, or from defaults specified in the config.
 4. **Writes the output.** Results for all locations and years are combined and saved to `fwi_data.csv`, with the weather inputs, the fire season mask and the indices for each day.
 
+## Calculation of Fire Weather Indices
+
+Fire Weather Indices are calculated using the [CFFDRS_PY](https://github.com/cffdrs/cffdrs_py) and [NG-CFFDRS](https://github.com/nrcan-cfs-fire/cffdrs-ng) Github repositories for daily (FWI1987) and hourly (FWI2025) indices, respectively.
+
 ---
 
 ## Installation
