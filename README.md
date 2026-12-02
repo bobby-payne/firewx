@@ -31,7 +31,7 @@ That's it!
 
 ## How to Use
 
-1. You will need to create an `.csv` file containing the years and locations (and optionally, fire season start dates and moisture code startups) for which you want to compute fire weather indices. See `example.csv` (coming soon!) for what this should look like; at minimum, there should be a `latitude`, `longitude`, and `year`, where longitude values use the West-Negative / East-Positive system, (i.e., in [-180, 180]).
+1. You will need to create an `.csv` file containing the years and locations (and optionally, fire season start dates and moisture code startups) for which you want to compute fire weather indices. See `example_startups.csv` for what this should look like. At minimum, there should be a `latitude`, `longitude`, and `year`, where longitude values use the West-Negative / East-Positive system, (i.e., in [-180, 180]). When `start_date`, `end_date`, `dc_startup`, etc. columns are empty or simply not present, these startup parameters will instead be estimated from the input weather data.
 
 2. In `conf/models/` create a `[example_model].yaml`, replacing [example_model] with the name of the gridded data product. This config contains all the necessary information and configuration specific to the dataset. See `example.yaml` (coming soon!) for how this should look like.
 
