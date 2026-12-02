@@ -1,6 +1,19 @@
 # This package is currently under active development!
 
-This is an unofficial Python package and is not endorsed by NRCAN/RNCAN.
+This is an unofficial Python package and is not endorsed by NRCAN/RNCAN or other agencies. It is purely for the purposes of my own research.
+
+# FireWX
+
+FireWX calculates daily fire weather indices from gridded weather data in NetCDF format. Given a list of point locations, it extracts the hourly weather at the nearest grid point to each, determines when the fire season is active, and runs the Canadian Forest Fire Weather Index (FWI) System through that season. The resulting fire weather indices are written to a single `.csv`.
+
+## What it does
+
+For each location (and each year listed for that location), FireWX:
+
+1. **Extracts the weather.** Reads hourly 10 m wind speed, 2 m air temperature, 2 m relative humidity and precipitation from NetCDF files, and selects the grid cell nearest to the location. Longitude conventions, units and time zones are standardized, so datasets with different formats can be handled by writing a dataset config file.
+2. **Determines the fire season.** The season starts after the daily maximum temperature has exceeded a start threshold for a set number of consecutive days, and ends after it has stayed below a stop threshold for the same number of days. If more than one season is found in a year, only the longest is kept (McElhinny et al., 2020). Start and/or end dates can also be set manually per location and year.
+3. **Calculates the FWI System indices.** On each active day, uses local noon temperature, relative humidity and wind speed, plus the 24-hour noon-to-noon precipitation total, to update the Fine Fuel Moisture Code (FFMC), Duff Moisture Code (DMC) and Drought Code (DC), and then derives the Initial Spread Index (ISI), Buildup Index (BUI) and Fire Weather Index (FWI). Additional indices are available when using the `FWI2025` system. The moisture codes are initialized on the first active day from user-supplied startup values, or from defaults specified in the config.
+4. **Writes the output.** Results for all locations and years are combined and saved to `fwi_data.csv`, with the weather inputs, the fire season mask and the indices for each day.
 
 ---
 
@@ -33,16 +46,18 @@ That's it!
 
 1. You will need to create an `.csv` file containing the years and locations (and optionally, fire season start dates and moisture code startups) for which you want to compute fire weather indices. See `example_startups.csv` for what this should look like. At minimum, there should be a `latitude`, `longitude`, and `year`, where longitude values use the West-Negative / East-Positive system, (i.e., in [-180, 180]). When `start_date`, `end_date`, `dc_startup`, etc. columns are empty or simply not present, these startup parameters will instead be estimated from the input weather data.
 
-2. In `conf/models/` create a `[example_model].yaml`, replacing [example_model] with the name of the gridded data product. This config contains all the necessary information and configuration specific to the dataset. See `example.yaml` (coming soon!) for how this should look like.
+2. In `conf/models/` create a `[example_model].yaml`, replacing [example_model] with the name of the gridded data product. This config contains all the necessary information and configuration specific to the dataset. See `example.yaml` (coming soon!) for how this should look like. Note that the weather data is assumed to be hourly, (not daily), regardless of the FWI system used.
 
 3. Edit `conf/config.yaml` with the necessary information. This config includes general information that is not specific to the gridded data product, in addition to pointing to the model that you wish to use.
 
 4. You should now be ready to run `firewx`. If the package is installed correctly in your Python environment, you should be able to run the package simply by entering the package name.
-
 ```
 firewx
 ```
-
+or alternatively,
+```
+python -m firewx
+```
 ---
 
 ## Description of Modules
@@ -97,7 +112,7 @@ Found in `conf/config.yaml`.
 
 ## Description of Dataset Config Parameters
 
-Found in `conf/models/<dataset_name>.yaml` (e.g. `ERA5.yaml`).
+Found in `conf/models/<dataset_name>.yaml` (e.g. `ERA5.yaml`). Note that the weather data is assumed to be hourly, (not daily), regardless of the FWI system specified.
 
 `time_coordinate_name`, `latitude_coordinate_name`, `longitude_coordinate_name` - Names of the time, latitude and longitude coordinates in the netcdf weather input files.
 
@@ -122,3 +137,56 @@ Each of `wind_speed_10m`, `air_temperature_2m`, `relative_humidity_2m` and `prec
 - Precipitation: `"mm"`, `"cm"`, `"m"`, `"in"`
 
 `transform` - Optional Python expression in `x` applied to the raw values *before* the unit conversion (e.g. `"x*1000"` to convert ERA5 total precipitation from m to mm, in which case set `units: "mm"`). Use `null` for no transformation.
+
+## Output Variables
+
+If using `FWI1987`, the following output variables will be included in the output.
+- `fire_season_mask`: A mask indicating where the fire season is active.
+- `ws`: Noon wind speed.
+- `temp`: Noon air temperature.
+- `rh`: Noon relative humidity.
+- `prec`: 24hr precipitation accumulation, from noon of the previous day to noon of the given day.
+- `ffmc`: Fine fuel moisture code.
+- `dmc`: Duff moisture code.
+- `dc`: Drought code.
+- `isi`: Initial spread index.
+- `bui`: Buildup index.
+- `fwi`: Fire weather index.
+
+If using `FWI2025`, the following output variables will be included in the output.
+- `fire_season_mask`: A mask indicating where the fire season is active.
+- `ws`: Hourly wind speed.
+- `temp`: Hourly air temperature.
+- `rh`: Hourly relative humidity.
+- `prec`: Hourly precipitation accumulation.
+- `ffmc`: Fine fuel moisture code.
+- `dmc`: Duff moisture code.
+- `dc`: Drought code.
+- `isi`: Initial spread index.
+- `bui`: Buildup index.
+- `fwi`: Fire weather index.
+- `dsr`: Daily severity rating.
+- `gfmc`: Grass fuel moisture code.
+- `gsi`: Grass spread index.
+- `gfwi`: Grass fire weather index.
+- `grass_fuel_load`
+- `percent_cured`
+- `prec_cumulative`
+- `canopy_drying`
+- `solrad`
+- `sunrise`
+- `sunset`
+- `sunlight_hours`
+- `mcffmc`
+- `mcgfmc_matted`
+- `mcgfmc_standing`
+
+## References
+
+Canadian Forest Service Fire Danger Group, 2025: The 2025 update to the FWI system: Structure, changes and interpretation. Information Report GLC-X-42, Natural Resources Canada, Sault Ste. Marie, ON, 59 pp. doi:10.4095/st000101. [Link](https://ostrnrcan-dostrncan.canada.ca/entities/publication/6968cc8f-20b5-4a0c-a967-bff9540a22dd)
+
+Lawson, B. D., and O. B. Armitage, 2008: Weather guide for the Canadian Forest Fire Danger Rating System. Natural Resources Canada, Canadian Forest Service, Northern Forestry Centre, Edmonton, Alberta. [Link](https://ostrnrcan-dostrncan.canada.ca/entities/publication/a07c4db5-6fd5-42e8-b45d-71c23cda22c9)
+
+McElhinny, M., J. F. Beckers, C. Hanes, M. Flannigan, and P. Jain, 2020: A high-resolution reanalysis of global fire weather from 1979 to 2018 – overwintering the drought code. Earth System Science Data, 12 (3), 1823–1833, doi:10.5194/essd-12-1823-2020. [Link](https://essd.copernicus.org/articles/12/1823/2020/)
+
+Van Wagner, C. E., 1987: Development and structure of the Canadian forest fire weather index system. Tech. rep., Ottawa. [Link](https://ostrnrcan-dostrncan.canada.ca/entities/publication/d96e56aa-e836-4394-ba29-3afe91c3aa6c)
