@@ -4,12 +4,12 @@
 
 
 # ------------------------------------------
-# Dataset coordinates
+# Dataset dimensions and coordinates
 # ------------------------------------------
 
 time_coordinate_name: "time"
-longitude_coordinate_name: "lon"
-latitude_coordinate_name: "lat"
+longitude_coordinate_name: "longitude"
+latitude_coordinate_name: "latitude"
 
 # ------------------------------------------
 # Conventions
@@ -19,33 +19,42 @@ longitude_convention: [0, 360]          # choose from [-180, 180] or [0, 360]
 timezone: "UTC"                         # choose from: "UTC", "LST"
 
 # ------------------------------------------
+# Dask chunking (only used if lazy loading)
+# ------------------------------------------
+
+chunks:
+    time: -1
+    longitude: 20
+    latitude: 20
+
+# ------------------------------------------
 # Weather variables
 # ------------------------------------------
 
 wind_speed_10m:
 
-  path: "/users/rpayne/data/unproc/WRF-USASK/ctl/debug/WS10_debug.nc"
-  variable_name: 'WS10'
+  path: "/path/to/windspeed/dataset.nc"
+  variable_name: 'sfcWind'
   units: "m/s"        # choose from: "m/s", "km/h", "mph", "kts"
   transform: null
 
 air_temperature_2m:
 
-  path: "/users/rpayne/data/unproc/WRF-USASK/ctl/debug/T2_debug.nc"
-  variable_name: 'T2'
+  path: "/path/to/temperature/dataset.nc"
+  variable_name: 'tas'
   units: "K"          # choose from: "K", "C", "F"
   transform: null
 
 relative_humidity_2m:
 
-  path: "/users/rpayne/data/unproc/WRF-USASK/ctl/debug/RH_debug.nc"
-  variable_name: 'RH'
+  path: "/path/to/humidity/dataset.nc"
+  variable_name: 'rh'
   units: "%"          # choose from: "%" or null
   transform: null
 
 precip_accumulation_1hr:
 
-  path: "/users/rpayne/data/unproc/WRF-USASK/ctl/debug/PREC_debug.nc"
-  variable_name: 'Precip'
+  path: "/path/to/precip/dataset.nc"
+  variable_name: 'pr'
   units: "mm"         # choose from: "mm", "cm", "in"
   transform: null

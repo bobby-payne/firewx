@@ -14,7 +14,7 @@ lazy_load_data: false
 # General dataset and location information
 # ------------------------------------------
 
-dataset_name: "dataset_name_here"
+dataset_name: "example_dataset"
 cffwis_version: "FWI1987"     # choose from ["FWI1987", "FWI2025"]
 crop:                         # crop dataset to [start_year, final_year], inclusive.
   start_year: null

@@ -53,7 +53,7 @@ That's it!
 
 1. You will need to create an `.csv` file containing the years and locations (and optionally, fire season start dates and moisture code startups) for which you want to compute fire weather indices. See `example_startups.csv` for what this should look like. At minimum, there should be a `latitude`, `longitude`, and `year`, where longitude values use the West-Negative / East-Positive system, (i.e., in [-180, 180]). When `start_date`, `end_date`, `dc_startup`, etc. columns are empty or simply not present, these startup parameters will instead be estimated from the input weather data.
 
-2. In `conf/models/` create a `[example_model].yaml`, replacing [example_model] with the name of the gridded data product. This config contains all the necessary information and configuration specific to the dataset. See `example.yaml` (coming soon!) for how this should look like. Note that the weather data is assumed to be hourly, (not daily), regardless of the FWI system used.
+2. In `conf/models/` create a `[example_dataset].yaml`, replacing [example_dataset] with the name of the gridded data product. This config contains all the necessary information and configuration specific to the dataset. See `firewx/conf/models/example_dataset.yaml` for an example of how this should look. Note that the weather data is assumed to be hourly regardless of the FWI system being used.
 
 3. Edit `conf/config.yaml` with the necessary information. This config includes general information that is not specific to the gridded data product, in addition to pointing to the model that you wish to use.
 
