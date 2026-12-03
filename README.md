@@ -147,7 +147,7 @@ Each of `wind_speed_10m`, `air_temperature_2m`, `relative_humidity_2m` and `prec
 
 ## Output Variables
 
-If using `FWI1987`, the following output variables will be included in the output.
+If using `FWI1987`, the following variables will be included in the output. Output is daily unless stated otherwise.
 - `fire_season_mask`: A mask indicating where the fire season is active.
 - `ws`: Noon wind speed.
 - `temp`: Noon air temperature.
@@ -160,12 +160,12 @@ If using `FWI1987`, the following output variables will be included in the outpu
 - `bui`: Buildup index.
 - `fwi`: Fire weather index.
 
-If using `FWI2025`, the following output variables will be included in the output.
+If using `FWI2025`, the following variables will be included in the output. Output is hourly unless stated otherwise.
 - `fire_season_mask`: A mask indicating where the fire season is active.
-- `ws`: Hourly wind speed.
-- `temp`: Hourly air temperature.
-- `rh`: Hourly relative humidity.
-- `prec`: Hourly precipitation accumulation.
+- `ws`: Wind speed (km/h).
+- `temp`: Air temperature (Celsius).
+- `rh`: Relative humidity (%).
+- `prec`: 1hr precipitation accumulation (mm).
 - `ffmc`: Fine fuel moisture code.
 - `dmc`: Duff moisture code.
 - `dc`: Drought code.
@@ -173,20 +173,20 @@ If using `FWI2025`, the following output variables will be included in the outpu
 - `bui`: Buildup index.
 - `fwi`: Fire weather index.
 - `dsr`: Daily severity rating.
-- `gfmc`: Grass fuel moisture code.
-- `gsi`: Grass spread index.
-- `gfwi`: Grass fire weather index.
-- `grass_fuel_load`
-- `percent_cured`
-- `prec_cumulative`
-- `canopy_drying`
-- `solrad`
-- `sunrise`
-- `sunset`
-- `sunlight_hours`
-- `mcffmc`
-- `mcgfmc_matted`
-- `mcgfmc_standing`
+- `gfmc`: Grassland fuel moisture code.
+- `gsi`: Grassland spread index.
+- `gfwi`: Grassland fire weather index.
+- `grass_fuel_load`: Grass fuel load (kg/m^2).
+- `percent_cured`: Degree of curing (%).
+- `prec_cumulative`: Cumulative precipitation this rainfall (mm).
+- `canopy_drying`: Consecutive hours of no rain (hr).
+- `solrad`: Hourly solar radiation (kW/m^2).
+- `sunrise`: Hour of sunrise (hr).
+- `sunset`: Hour of sunset (hr).
+- `sunlight_hours`: Number of hours of sunset (hr).
+- `mcffmc`: Fine fuel moisture content (%).
+- `mcgfmc_matted`: Grassland fuel moisture content for matted grass (%).
+- `mcgfmc_standing`: Grassland fuel moisture content for standing grass (%).
 
 ## References
 
