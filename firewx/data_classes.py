@@ -76,6 +76,8 @@ class DatasetModel:
             if self.longitude_convention == [0, 360]:
                 dataset = convert_dataset_longitude_range(self.config, dataset, to_centered=True)
             dataset = select_nearest_gridpoint(self.config, dataset, self.latitude, self.longitude)
+            self.latitude_nearest = dataset.attrs["latitude_nearest"]
+            self.longitude_nearest = dataset.attrs["longitude_nearest"]
 
             # Preprocessing for time conversion and time range selection
             # NOTE: Converting to LST assumes select_nearest_gridpoint has been applied

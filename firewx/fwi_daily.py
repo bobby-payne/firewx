@@ -66,12 +66,13 @@ def compute_daily_fwi_for_year(config, dataset_object, year):
         {time_coordinate_name: slice(f"{year}-01-01", f"{year}-12-31")}).values
     precipitation_24hr = dataset_object.precip_accumulation_24hr[prec_name].sel(
         {time_coordinate_name: slice(f"{year}-01-01", f"{year}-12-31")}).values
-    latitude = dataset_object.latitude
-    longitude = dataset_object.longitude
+    latitude, latitude_nearest = dataset_object.latitude, dataset_object.latitude_nearest
+    longitude, longitude_nearest = dataset_object.longitude, dataset_object.longitude_nearest
     first_active_day = datetimes[np.argmax(fire_season_mask)]
 
     # Loop over all datetimes; if fire season mask is true, then calculate FWIs.
     ffmc_arr, dmc_arr, dc_arr, isi_arr, bui_arr, fwi_arr = [], [], [], [], [], []
+
     for i, dt in enumerate(datetimes):
         if not fire_season_mask[i]:
             ffmc_arr.append(None)
@@ -92,8 +93,8 @@ def compute_daily_fwi_for_year(config, dataset_object, year):
             if np.isnan([ffmc, dmc, dc]).any():
                 raise ValueError(f"NaN starting values for year {year}.")
         ffmc = fine_fuel_moisture_code(ffmc, temperature, relative_humidity, wind_speed, precipitation)
-        dmc = duff_moisture_code(dmc, temperature, relative_humidity, precipitation, latitude, dt.month)
-        dc = drought_code(dc, temperature, relative_humidity, precipitation, latitude, dt.month)
+        dmc = duff_moisture_code(dmc, temperature, relative_humidity, precipitation, latitude_nearest, dt.month)
+        dc = drought_code(dc, temperature, relative_humidity, precipitation, latitude_nearest, dt.month)
 
         isi = initial_spread_index(ffmc, wind_speed, fbp_mod=False)
         bui = buildup_index(dmc, dc)
@@ -111,6 +112,8 @@ def compute_daily_fwi_for_year(config, dataset_object, year):
         {
             "latitude": latitude,
             "longitude": longitude,
+            "latitude_nearest": latitude_nearest,
+            "longitude_nearest": longitude_nearest,
             "fire_season_mask": fire_season_mask,
             "ws": wind_speed_10m,
             "temp": air_temperature_2m,
