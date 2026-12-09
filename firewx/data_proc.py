@@ -91,7 +91,7 @@ def select_nearest_gridpoint(config, dataset, latitude, longitude):
         nearest_lat = lat_coord.sel({lat_name: latitude}, method='nearest').item()
         nearest_lon = lon_coord.sel({lon_name: longitude}, method='nearest').item()
 
-        dataset_gridpt = dataset.isel({lat_name: nearest_lat, lon_name: nearest_lon})
+        dataset_gridpt = dataset.sel({lat_name: nearest_lat, lon_name: nearest_lon})
 
     elif lat_coord.ndim == 2:
 
