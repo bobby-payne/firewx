@@ -1,7 +1,7 @@
 
 import logging
 import numpy as np
-from haversine import haversine
+from haversine import haversine, haversine_vector
 
 
 def convert_dataset_UTC_to_LST(config, dataset, utc_offset):
@@ -69,39 +69,59 @@ def select_time_range(config, dataset, start_year, final_year):
 
 def select_nearest_gridpoint(config, dataset, latitude, longitude):
     """
-    Select the nearest grid point in the dataset to the latitude and longitude specified in config.
+    Select the grid point nearest to (latitude, longitude).
 
-    Parameters
-    ----------
-    config : dict
-        The configuration dictionary containing grid specifications.
-    dataset : xarray.Dataset
-        The dataset containing the grid points.
-    latitude : float
-        The target latitude for selecting the nearest grid point.
-    longitude : float
-        The target longitude for selecting the nearest grid point.
+    Handles both regular grids (1D latitude/longitude coordinates that are
+    themselves dimensions) and curvilinear/rotated grids (2D latitude and
+    longitude coordinates that are functions of the grid's own dimensions,
+    e.g. rlat/rlon).
 
-    Returns
-    -------
-    xarray.Dataset
-        The dataset corresponding to the nearest grid point.
+    Assumes longitudes have already been converted to [-180, 180) where
+    necessary (see convert_dataset_longitude_range).
     """
+
     lat_name = config.latitude_coordinate_name
     lon_name = config.longitude_coordinate_name
-    target_lat = latitude
-    target_lon = longitude
+    lat_coord = dataset[lat_name]
+    lon_coord = dataset[lon_name]
 
-    nearest_lat = dataset[lat_name].sel({lat_name: target_lat}, method='nearest').item()
-    nearest_lon = dataset[lon_name].sel({lon_name: target_lon}, method='nearest').item()
+    if lat_coord.ndim == 1:
+        
+        # Case: Regular grid... independent nearest lookups along each axis
+        nearest_lat = lat_coord.sel({lat_name: latitude}, method='nearest').item()
+        nearest_lon = lon_coord.sel({lon_name: longitude}, method='nearest').item()
 
-    distance = haversine((target_lat, target_lon), (nearest_lat, nearest_lon), unit='deg')
-    if abs(distance) > 1:
-        logging.warning(
-            "Nearest grid point to specified latitude and longitude is more than 1° away. Is this intended?"
+        dataset_gridpt = dataset.isel({lat_name: nearest_lat, lon_name: nearest_lon})
+
+    elif lat_coord.ndim == 2:
+
+        # Case: curvilinear grid... compute distance from the target to every cell
+        if lat_coord.dims != lon_coord.dims:
+            raise ValueError(
+                f"2D coordinates '{lat_name}' {lat_coord.dims} and '{lon_name}' {lon_coord.dims} "
+                "must share the same dimensions."
             )
+        y_dim, x_dim = lat_coord.dims
 
-    return dataset.sel({lat_name: nearest_lat, lon_name: nearest_lon})
+        cell_points = np.column_stack((lat_coord.values.ravel(), lon_coord.values.ravel()))
+        distances = haversine_vector(
+            [(latitude, longitude)], cell_points, unit='deg', comb=True
+        ).ravel()
+
+        flat_idx = np.nanargmin(distances)           # ignores NaN (masked) cells
+        idx = np.unravel_index(flat_idx, lat_coord.shape)
+
+        nearest_lat = lat_coord.values[idx]
+        nearest_lon = lon_coord.values[idx]
+
+        dataset_gridpt = dataset.isel({y_dim: idx[0], x_dim: idx[1]})
+
+
+    # add nearest lat and lon to target as attributes and return
+    dataset_gridpt.attrs["latitude_nearest"] = float(nearest_lat)
+    dataset_gridpt.attrs["longitude_nearest"] = float(nearest_lon)
+
+    return dataset_gridpt
 
 
 def convert_longitude_range(longitude, to_centered: bool = True):
@@ -164,10 +184,17 @@ def convert_dataset_longitude_range(config, dataset, to_centered: bool = True):
     """
 
     longitude_name = config.longitude_coordinate_name
-    dataset = dataset.assign_coords({
-        longitude_name: convert_longitude_range(dataset[longitude_name], to_centered=to_centered)
-    })
-    dataset = dataset.sortby(longitude_name) #NOTE: WILL NEED TO BE CHANGED FOR 2D LON FIELDS
+    longitude_dataarray = dataset[longitude_name]
+
+    # Convert longitude and assign converted longitude to dataset
+    longitude_values_converted = convert_longitude_range(longitude_dataarray.values, to_centered=to_centered)
+    dataset = dataset.assign_coords(
+        {longitude_name: (longitude_dataarray.dims, longitude_values_converted)}
+        )
+
+    # If longitude is a 1D coordinate, sort
+    if longitude_dataarray.ndim == 1:
+        dataset = dataset.sortby(longitude_name)
 
     return dataset
 
