@@ -5,7 +5,7 @@ from .configuration import get_config
 from .utils import initialize_logger, track_execution_time
 from .data_classes import DatasetModel
 from .fire_season import compute_fire_season_mask
-from .fwi_daily import compute_daily_fwi
+from .fwi import compute_fwi
 from .data_io import save_fwi_data
 
 
@@ -35,20 +35,14 @@ def main():
         dataset.fire_season_mask = compute_fire_season_mask(config, dataset)
 
         logging.info("📊 Computing fire weather indices...")
-        if dataset.cffwis_version.upper() == 'FWI1987':
-            fire_weather_indices_dataframe_list.append(
-                compute_daily_fwi(config, dataset)
-                )
-        elif dataset.cffwis_version.upper() == 'FWI2025':
-            raise NotImplementedError("FWI2025 computation is not yet implemented.")
-            # fire_weather_indices_dataframe_list.append(
-            #     compute_hourly_fwi(config, dataset)
-            #     )
-        else:
-            raise ValueError(f"Unrecognized CFFWIS version: {dataset.cffwis_version}")
+        fire_weather_indices_dataframe_list.append(
+            compute_fwi(config, dataset)
+            )
 
         logging.info(f"Success! Finished processing location {i} / {dataset.number_of_locations}.\n")
 
     logging.info(f"✏️ Saving to directory {config.output_directory}...")
     fire_weather_indices_dataframe = pd.concat(fire_weather_indices_dataframe_list, ignore_index=False)
-    save_fwi_data(fire_weather_indices_dataframe, config.output_directory, file_name="fwi_data.csv")
+    model = config.dataset_name
+    out_name = f"fwi_{model}_daily" if dataset.cffwis_version.upper() == 'FWI1987' else f"fwi_{model}_hourly"
+    save_fwi_data(fire_weather_indices_dataframe, config.output_directory, file_name=f"{out_name}.csv")

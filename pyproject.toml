@@ -18,7 +18,7 @@ dependencies = [
     "timezonefinder>=9.2.0",
     "haversine>=2.9.0",
     "cffdrs @ git+https://github.com/cffdrs/cffdrs_py@2480d4351e7f63efd3060c4ef5afc86b19cd3d74",
-    "cffdrs-ng @ git+https://github.com/bobby-payne/cffdrs-ng"
+    "cffdrs_ng @ git+https://github.com/bobby-payne/cffdrs-ng"
 ]
 
 [tool.setuptools.packages.find]
