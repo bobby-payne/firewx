@@ -1,6 +1,7 @@
 import numpy as np
 import xarray as xr
 import pandas as pd
+import logging
 
 
 def compute_fire_season_mask(
@@ -58,7 +59,12 @@ def compute_fire_season_mask(
             end_date = None
 
         # select the daily max temperature for the current year
-        air_temperature_daymax_for_year = air_temperature_daymax.sel({time_coordinate_name: str(year)})
+        try:
+            air_temperature_daymax_for_year = air_temperature_daymax.sel({time_coordinate_name: str(year)})
+        except KeyError:
+            raise KeyError(f"Not all values found in index '{time_coordinate_name}'. " +\
+                            "Check that the years specified in the startup csv are within the " +\
+                            "time span of the dataset, and that the time coordinate name is correct") from None
 
         # get the masks for when the start and stop thresholds are being met
         masks_for_thresholds_met = compute_masks_for_thresholds_met(
